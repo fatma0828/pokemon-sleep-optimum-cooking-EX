@@ -1,0 +1,17 @@
+dish_name,category,energy,ingredient_1,ingredient_2,ingredient_3,ingredient_4,total_ingredients
+しんりょくアボカドグラタン,curry,178,milk,potato,oil,avocado,115
+いあいぎりすき焼きカレー,curry,161,scallion,meat,honey,egg,101
+めざめるパワーシチュー,curry,161,bean,tomato,mushroom,coffee,92
+なりきりバケッチャシチュー,curry,148,mushroom,potato,meat,pumpkin,69
+れんごくコーンキーマカレー,curry,148,herb,meat,corn,ginger,77
+ニンジャカレー,curry,148,bean,scallion,meat,mushroom,50
+ぜったいねむりバターカレー,curry,135,potato,tomato,cocoa,milk,55
+じならしワカモレチップス,salad,178,bean,herb,corn,avocado,105
+りんごさんヨーグルトサラダ,salad,178,egg,apple,tomato,milk,104
+まけんきコーヒーサラダ,salad,161,meat,potato,oil,coffee,100
+ニンジャサラダ,salad,148,bean,scallion,mushroom,ginger,57
+はなふぶきミモザサラダ,salad,147,egg,oil,potato,meat,69
+ドキドキこわいかおパンケーキ,dessert,178,honey,tomato,egg,pumpkin,103
+ドオーのエクレア,dessert,161,cocoa,milk,honey,coffee,102
+フラワーギフトマカロン,dessert,148,cocoa,egg,honey,milk,77
+おちゃかいコーンスコーン,dessert,148,ginger,apple,corn,milk,67

@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokemon Sleep EX Stage Analyzer</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .section {
+            padding: 24px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .section:last-child {
+            border-bottom: none;
+        }
+        
+        h2 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: #333;
+        }
+        
+        .file-upload {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .file-upload label {
+            flex: 1;
+        }
+        
+        input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            border: 2px dashed #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        input[type="file"]:hover {
+            border-color: #667eea;
+        }
+        
+        .status {
+            padding: 12px;
+            background: #e8f5e9;
+            border-radius: 4px;
+            color: #2e7d32;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+        
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-right: 8px;
+            margin-top: 8px;
+        }
+        
+        button:hover {
+            background: #5568d3;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        button.secondary {
+            background: #6c757d;
+        }
+        
+        button.secondary:hover {
+            background: #5a6268;
+        }
+        
+        .filters {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .filter-group label {
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .radio-group, .checkbox-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .radio-group label, .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 8px;
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .pokemon-list, .team-option {
+            background: #f9f9f9;
+            padding: 16px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+        
+        .pokemon-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .pokemon-item:last-child {
+            border-bottom: none;
+        }
+        
+        .pokemon-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .pokemon-type {
+            color: #667eea;
+            font-size: 14px;
+        }
+        
+        .pokemon-ingredients {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .dish-item {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+        
+        .dish-header {
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .dish-energy {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .dish-tier {
+            background: #ffd700;
+            color: #333;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+        
+        .coverage-bar {
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        
+        .coverage-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50 0%, #8bc34a 100%);
+            transition: width 0.3s;
+        }
+        
+        .contributing-pokemon {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+        }
+        
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        
+        .summary-table th,
+        .summary-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .summary-table th {
+            background: #f5f5f5;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .summary-table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .team-header {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+        }
+        
+        .team-stats {
+            background: #e3f2fd;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+        
+        .type-match-indicator {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            line-height: 16px;
+            text-align: center;
+            border-radius: 50%;
+            margin-right: 4px;
+            font-size: 12px;
+        }
+        
+        .type-match-yes {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .type-match-no {
+            background: #f44336;
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Pokemon Sleep EX Stage Team Analyzer</h1>
+            <p>Analyze optimal team compositions for weekly EX stage bonuses</p>
+        </header>
+        
+        <div class="section">
+            <h2>Data Management</h2>
+            <div class="file-upload">
+                <label>
+                    Pokemon CSV:
+                    <input type="file" id="pokemonFile" accept=".csv">
+                </label>
+                <label>
+                    Dishes CSV:
+                    <input type="file" id="dishesFile" accept=".csv">
+                </label>
+            </div>
+            <div id="loadStatus" class="status" style="display:none;"></div>
+        </div>
+        
+        <div class="section">
+            <h2>Scenario Explorer</h2>
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Dish Category:</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="category" value="curry" checked> Curry</label>
+                        <label><input type="radio" name="category" value="dessert"> Dessert</label>
+                        <label><input type="radio" name="category" value="salad"> Salad</label>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Pot Capacity (ingredient count limit):</label>
+                    <input type="number" id="potCapacity" min="1" value="102" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 120px;">
+                    <small style="color: #666; display: block; margin-top: 4px;">Only dishes requiring ≤ this many ingredients will be shown</small>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Preferred Types (select exactly 3):</label>
+                    <div class="type-grid" id="typeCheckboxes"></div>
+                    <small id="typeCounter" style="color: #999;">Selected: 0/3</small>
+                </div>
+                
+                <div>
+                    <button id="analyzeBtn" disabled>Analyze Scenario</button>
+                    <button id="resetBtn" class="secondary">Reset</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section results" id="resultsSection">
+            <h2>Team Composition Results</h2>
+            
+            <div id="optimalTeams">
+                <h3 style="margin-bottom: 12px;">Optimal Teams (4 Pokemon, all matching types):</h3>
+                <div id="optimalTeamsList"></div>
+            </div>
+            
+            <div id="suboptimalTeams" style="margin-top: 24px;">
+                <h3 style="margin-bottom: 12px;">Sub-Optimal Teams (with off-type Pokemon):</h3>
+                <div id="suboptimalTeamsList"></div>
+            </div>
+        </div>
+        
+        <div class="section results" id="dishAnalysisSection">
+            <h2>Dish Analysis</h2>
+            <div id="dishList"></div>
+        </div>
+        
+        <div class="section results" id="summarySection">
+            <h2>Pokemon Contribution Summary</h2>
+            <table class="summary-table" id="summaryTable">
+                <thead>
+                    <tr>
+                        <th>Pokemon</th>
+                        <th>Type</th>
+                        <th>Dishes Contributed</th>
+                        <th>Ingredients Matched</th>
+                    </tr>
+                </thead>
+                <tbody id="summaryTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        const POKEMON_TYPES = ['normal', 'fire', 'water', 'grass', 'electric', 'ice', 
+                               'fighting', 'poison', 'ground', 'flying', 'psychic', 
+                               'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
+        
+        let pokemonData = [];
+        let dishesData = [];
+        
+        // Initialize type checkboxes
+        const typeCheckboxesContainer = document.getElementById('typeCheckboxes');
+        POKEMON_TYPES.forEach(type => {
+            const label = document.createElement('label');
+            label.innerHTML = `<input type="checkbox" class="type-checkbox" value="${type}"> ${type.charAt(0).toUpperCase() + type.slice(1)}`;
+            typeCheckboxesContainer.appendChild(label);
+        });
+        
+        // Parse CSV
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            const headers = lines[0].split(',').map(h => h.trim());
+            const data = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',').map(v => v.trim());
+                const row = {};
+                headers.forEach((header, index) => {
+                    row[header] = values[index] || '';
+                });
+                data.push(row);
+            }
+            
+            return data;
+        }
+        
+        // File upload handlers
+        document.getElementById('pokemonFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const text = await file.text();
+                pokemonData = parseCSV(text);
+                updateStatus();
+            }
+        });
+        
+        document.getElementById('dishesFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const text = await file.text();
+                dishesData = parseCSV(text);
+                updateStatus();
+            }
+        });
+        
+        function updateStatus() {
+            const status = document.getElementById('loadStatus');
+            status.style.display = 'block';
+            
+            if (pokemonData.length > 0 && dishesData.length > 0) {
+                status.className = 'status';
+                status.textContent = `✓ ${pokemonData.length} Pokemon loaded, ✓ ${dishesData.length} Dishes loaded`;
+                document.getElementById('analyzeBtn').disabled = false;
+            } else {
+                status.className = 'status error';
+                status.textContent = 'Please upload both CSV files';
+            }
+        }
+        
+        // Type selection counter
+        document.querySelectorAll('.type-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                const selected = document.querySelectorAll('.type-checkbox:checked').length;
+                document.getElementById('typeCounter').textContent = `Selected: ${selected}/3`;
+                document.getElementById('analyzeBtn').disabled = selected !== 3 || pokemonData.length === 0;
+            });
+        });
+        
+        // Reset button
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            document.querySelectorAll('.type-checkbox').forEach(cb => cb.checked = false);
+            document.getElementById('typeCounter').textContent = 'Selected: 0/3';
+            document.getElementById('analyzeBtn').disabled = true;
+            document.querySelectorAll('.results').forEach(r => r.classList.remove('show'));
+        });
+        
+        // Analyze button
+        document.getElementById('analyzeBtn').addEventListener('click', analyzeScenario);
+        
+        function analyzeScenario() {
+            // Get selected filters
+            const category = document.querySelector('input[name="category"]:checked').value;
+            const potCapacity = parseInt(document.getElementById('potCapacity').value) || 102;
+            const selectedTypes = Array.from(document.querySelectorAll('.type-checkbox:checked')).map(cb => cb.value);
+            
+            if (selectedTypes.length !== 3) {
+                alert('Please select exactly 3 types');
+                return;
+            }
+            
+            // Filter Pokemon by selected types
+            const matchingPokemon = pokemonData.filter(p => selectedTypes.includes(p.type.toLowerCase()));
+            
+            // Filter dishes by category and capacity
+            const filteredDishes = dishesData.filter(d => {
+                const matchesCategory = d.category.toLowerCase() === category;
+                // Count total ingredients needed for this dish
+                const totalIngredients = parseInt(d.total_ingredients || 0);
+                const meetsCapacity = totalIngredients <= potCapacity;
+                return matchesCategory && meetsCapacity;
+            });
+            
+            // Analyze each dish
+            const dishAnalysis = filteredDishes.map(dish => {
+                const requiredIngredients = [
+                    dish.ingredient_1,
+                    dish.ingredient_2,
+                    dish.ingredient_3,
+                    dish.ingredient_4
+                ].filter(i => i);
+                
+                const contributingPokemon = matchingPokemon.filter(p => {
+                    const pokemonIngredients = [p.ingredient_1, p.ingredient_2, p.ingredient_3].filter(i => i);
+                    return pokemonIngredients.some(ing => requiredIngredients.includes(ing));
+                });
+                
+                const coveredIngredients = new Set();
+                contributingPokemon.forEach(p => {
+                    [p.ingredient_1, p.ingredient_2, p.ingredient_3].forEach(ing => {
+                        if (requiredIngredients.includes(ing)) {
+                            coveredIngredients.add(ing);
+                        }
+                    });
+                });
+                
+                return {
+                    dish,
+                    requiredIngredients,
+                    contributingPokemon,
+                    coverage: (coveredIngredients.size / requiredIngredients.length) * 100
+                };
+            });
+            
+            // Generate team options
+            const teams = generateTeams(matchingPokemon, pokemonData, selectedTypes, dishAnalysis);
+            
+            // Display results
+            displayResults(matchingPokemon, dishAnalysis, teams, selectedTypes);
+        }
+        
+        function generateTeams(matchingPokemon, allPokemon, selectedTypes, dishAnalysis) {
+            const optimalTeams = [];
+            const suboptimalTeams = [];
+            
+            // Generate combinations of 4 Pokemon
+            function getCombinations(arr, size) {
+                if (size > arr.length) return [];
+                if (size === 1) return arr.map(item => [item]);
+                
+                const result = [];
+                for (let i = 0; i < arr.length; i++) {
+                    const rest = arr.slice(i + 1);
+                    const combos = getCombinations(rest, size - 1);
+                    combos.forEach(combo => {
+                        result.push([arr[i], ...combo]);
+                    });
+                }
+                return result;
+            }
+            
+            // Optimal teams: all 4 from matching types
+            const matchingCombos = getCombinations(matchingPokemon, 4);
+            matchingCombos.slice(0, 10).forEach(combo => {
+                optimalTeams.push({
+                    pokemon: combo,
+                    matchCount: 4,
+                    coverage: calculateTeamCoverage(combo, dishAnalysis)
+                });
+            });
+            
+            // Sub-optimal: 3 matching + 1 off-type
+            const offTypePokemon = allPokemon.filter(p => !selectedTypes.includes(p.type.toLowerCase()));
+            const matching3Combos = getCombinations(matchingPokemon, 3);
+            
+            matching3Combos.slice(0, 5).forEach(combo3 => {
+                offTypePokemon.slice(0, 3).forEach(offType => {
+                    suboptimalTeams.push({
+                        pokemon: [...combo3, offType],
+                        matchCount: 3,
+                        coverage: calculateTeamCoverage([...combo3, offType], dishAnalysis)
+                    });
+                });
+            });
+            
+            // Sort by coverage
+            optimalTeams.sort((a, b) => b.coverage - a.coverage);
+            suboptimalTeams.sort((a, b) => b.coverage - a.coverage);
+            
+            return {
+                optimal: optimalTeams.slice(0, 5),
+                suboptimal: suboptimalTeams.slice(0, 5)
+            };
+        }
+        
+        function calculateTeamCoverage(team, dishAnalysis) {
+            const teamIngredients = new Set();
+            team.forEach(p => {
+                [p.ingredient_1, p.ingredient_2, p.ingredient_3].forEach(ing => {
+                    if (ing) teamIngredients.add(ing);
+                });
+            });
+            
+            let totalCoverage = 0;
+            dishAnalysis.forEach(analysis => {
+                const covered = analysis.requiredIngredients.filter(ing => teamIngredients.has(ing)).length;
+                totalCoverage += (covered / analysis.requiredIngredients.length);
+            });
+            
+            return dishAnalysis.length > 0 ? (totalCoverage / dishAnalysis.length) * 100 : 0;
+        }
+        
+        function displayResults(matchingPokemon, dishAnalysis, teams, selectedTypes) {
+            // Show results sections
+            document.querySelectorAll('.results').forEach(r => r.classList.add('show'));
+            
+            // Display optimal teams
+            const optimalList = document.getElementById('optimalTeamsList');
+            optimalList.innerHTML = '';
+            
+            if (teams.optimal.length === 0) {
+                optimalList.innerHTML = '<div class="empty-state">No optimal teams found (need at least 4 matching Pokemon)</div>';
+            } else {
+                teams.optimal.forEach((team, index) => {
+                    const teamDiv = document.createElement('div');
+                    teamDiv.className = 'team-option';
+                    teamDiv.innerHTML = `
+                        <div class="team-header">Team Option ${index + 1}:</div>
+                        ${team.pokemon.map(p => `
+                            <div class="pokemon-item">
+                                <span class="type-match-indicator type-match-yes">✓</span>
+                                <span class="pokemon-name">${p.pokemon_name}</span>
+                                <span class="pokemon-type">(${p.type})</span>
+                                <span class="pokemon-ingredients"> - ${p.ingredient_1}, ${p.ingredient_2}, ${p.ingredient_3}</span>
+                            </div>
+                        `).join('')}
+                        <div class="team-stats">
+                            Coverage: ${team.coverage.toFixed(1)}% across all dishes
+                        </div>
+                    `;
+                    optimalList.appendChild(teamDiv);
+                });
+            }
+            
+            // Display sub-optimal teams
+            const suboptimalList = document.getElementById('suboptimalTeamsList');
+            suboptimalList.innerHTML = '';
+            
+            if (teams.suboptimal.length === 0) {
+                suboptimalList.innerHTML = '<div class="empty-state">No sub-optimal alternatives needed</div>';
+            } else {
+                teams.suboptimal.forEach((team, index) => {
+                    const teamDiv = document.createElement('div');
+                    teamDiv.className = 'team-option';
+                    teamDiv.innerHTML = `
+                        <div class="team-header">Team Option ${String.fromCharCode(65 + index)}:</div>
+                        ${team.pokemon.map(p => {
+                            const isMatching = selectedTypes.includes(p.type.toLowerCase());
+                            return `
+                                <div class="pokemon-item">
+                                    <span class="type-match-indicator ${isMatching ? 'type-match-yes' : 'type-match-no'}">${isMatching ? '✓' : '✗'}</span>
+                                    <span class="pokemon-name">${p.pokemon_name}</span>
+                                    <span class="pokemon-type">(${p.type})</span>
+                                    <span class="pokemon-ingredients"> - ${p.ingredient_1}, ${p.ingredient_2}, ${p.ingredient_3}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                        <div class="team-stats">
+                            Coverage: ${team.coverage.toFixed(1)}% across all dishes<br>
+                            Trade-off: Better coverage, slower gathering from off-type Pokemon
+                        </div>
+                    `;
+                    suboptimalList.appendChild(teamDiv);
+                });
+            }
+            
+            // Display dish analysis
+            const dishList = document.getElementById('dishList');
+            dishList.innerHTML = '';
+            
+            dishAnalysis.sort((a, b) => b.coverage - a.coverage).forEach(analysis => {
+                const dishDiv = document.createElement('div');
+                dishDiv.className = 'dish-item';
+                
+                const capacityBadge = analysis.dish.total_ingredients 
+                    ? `<span class="dish-tier">${analysis.dish.total_ingredients} ingredients</span>` 
+                    : '';
+                
+                const missingIngredients = analysis.requiredIngredients.filter(ing => {
+                    return !analysis.contributingPokemon.some(p => 
+                        [p.ingredient_1, p.ingredient_2, p.ingredient_3].includes(ing)
+                    );
+                });
+                
+                dishDiv.innerHTML = `
+                    <div class="dish-header">
+                        ${analysis.dish.dish_name}
+                        <span class="dish-energy">(${analysis.dish.energy}%)</span>
+                        ${capacityBadge}
+                    </div>
+                    <div>Needs: ${analysis.requiredIngredients.join(', ')}</div>
+                    <div class="coverage-bar">
+                        <div class="coverage-fill" style="width: ${analysis.coverage}%"></div>
+                    </div>
+                    <div style="font-size: 14px; color: #666;">
+                        Coverage: ${analysis.coverage.toFixed(0)}% (${analysis.requiredIngredients.length - missingIngredients.length}/${analysis.requiredIngredients.length} ingredients)
+                    </div>
+                    ${missingIngredients.length > 0 ? `<div style="color: #f44336; font-size: 14px;">Missing: ${missingIngredients.join(', ')}</div>` : ''}
+                    <div class="contributing-pokemon">
+                        ${analysis.contributingPokemon.length > 0 
+                            ? 'Contributing: ' + analysis.contributingPokemon.map(p => p.pokemon_name).join(', ')
+                            : 'No contributing Pokemon'}
+                    </div>
+                `;
+                dishList.appendChild(dishDiv);
+            });
+            
+            // Display summary table
+            const summaryBody = document.getElementById('summaryTableBody');
+            summaryBody.innerHTML = '';
+            
+            const pokemonContributions = new Map();
+            matchingPokemon.forEach(p => {
+                pokemonContributions.set(p.pokemon_id, {
+                    pokemon: p,
+                    dishCount: 0,
+                    ingredientsMatched: new Set()
+                });
+            });
+            
+            dishAnalysis.forEach(analysis => {
+                analysis.contributingPokemon.forEach(p => {
+                    const contrib = pokemonContributions.get(p.pokemon_id);
+                    if (contrib) {
+                        contrib.dishCount++;
+                        [p.ingredient_1, p.ingredient_2, p.ingredient_3].forEach(ing => {
+                            if (analysis.requiredIngredients.includes(ing)) {
+                                contrib.ingredientsMatched.add(ing);
+                            }
+                        });
+                    }
+                });
+            });
+            
+            Array.from(pokemonContributions.values())
+                .sort((a, b) => b.dishCount - a.dishCount)
+                .forEach(contrib => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${contrib.pokemon.pokemon_name}</td>
+                        <td>${contrib.pokemon.type}</td>
+                        <td>${contrib.dishCount}</td>
+                        <td>${Array.from(contrib.ingredientsMatched).join(', ')}</td>
+                    `;
+                    summaryBody.appendChild(row);
+                });
+        }
+    </script>
+</body>
+</html>
